@@ -20,7 +20,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.patch.resourceXmlOrNull
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
@@ -198,20 +198,21 @@ private val hideShortsComponentsResourcePatch = patch {
 
         )
 
-        // Verify the file has the expected node, even if the patch option is off.
-        resourceXml("res/xml/main_shortcuts.xml").use { shortcuts ->
-            val shortsItem = shortcuts.elementByAttribute("android:shortcutId", "shorts-shortcut")
-
-            if (hideShortsAppShortcut == true) {
-                shortsItem.remove()
+        // Launcher resources are optional across YouTube APK variants.
+        // Only inspect them when the corresponding option is enabled.
+        if (hideShortsAppShortcut == true) {
+            resourceXmlOrNull("res/xml/main_shortcuts.xml")?.use { shortcuts ->
+                shortcuts.elementByAttributeOrNull(
+                    "android:shortcutId", "shorts-shortcut"
+                )?.remove()
             }
         }
 
-        resourceXml("res/layout/appwidget_two_rows.xml").use { widget ->
-            val shortsItem = widget.elementByAttribute("android:id", "@id/button_shorts_container")
-
-            if (hideShortsWidget == true) {
-                shortsItem.remove()
+        if (hideShortsWidget == true) {
+            resourceXmlOrNull("res/layout/appwidget_two_rows.xml")?.use { widget ->
+                widget.elementByAttributeOrNull(
+                    "android:id", "@id/button_shorts_container"
+                )?.remove()
             }
         }
     }
