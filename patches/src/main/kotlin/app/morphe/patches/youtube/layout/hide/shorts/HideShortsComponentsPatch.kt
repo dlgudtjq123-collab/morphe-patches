@@ -20,7 +20,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.patch.resourceXmlOrNull
+import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
@@ -198,21 +198,16 @@ private val hideShortsComponentsResourcePatch = patch {
 
         )
 
-        // Launcher resources are optional across YouTube APK variants.
-        // Only inspect them when the corresponding option is enabled.
+        // Skip launcher XML unless the corresponding hiding option is enabled.
         if (hideShortsAppShortcut == true) {
-            resourceXmlOrNull("res/xml/main_shortcuts.xml")?.use { shortcuts ->
-                shortcuts.elementByAttributeOrNull(
-                    "android:shortcutId", "shorts-shortcut"
-                )?.remove()
+            resourceXml("res/xml/main_shortcuts.xml").use { shortcuts ->
+                shortcuts.elementByAttribute("android:shortcutId", "shorts-shortcut").remove()
             }
         }
 
         if (hideShortsWidget == true) {
-            resourceXmlOrNull("res/layout/appwidget_two_rows.xml")?.use { widget ->
-                widget.elementByAttributeOrNull(
-                    "android:id", "@id/button_shorts_container"
-                )?.remove()
+            resourceXml("res/layout/appwidget_two_rows.xml").use { widget ->
+                widget.elementByAttribute("android:id", "@id/button_shorts_container").remove()
             }
         }
     }
