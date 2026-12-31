@@ -198,7 +198,7 @@ private val hideShortsComponentsResourcePatch = patch {
 
         )
 
-        // Only inspect optional launcher resources when their corresponding option is enabled.
+        // Skip launcher XML unless the corresponding hiding option is enabled.
         if (hideShortsAppShortcut == true) {
             resourceXml("res/xml/main_shortcuts.xml").use { shortcuts ->
                 shortcuts.elementByAttribute("android:shortcutId", "shorts-shortcut").remove()
